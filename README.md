@@ -2,7 +2,7 @@
 
 Total Commander file system plugin to view, switch and clean up Windows startup entries, services, drivers and orphaned Explorer extensions.
 
-Version 1.0.1 · 32 and 64 bit · English, German, Russian, Ukrainian, Danish, French · MIT License
+Version 1.2.0 · 32 and 64 bit · English, German, Russian, Ukrainian, Danish, French · MIT License
 
 ## Requirements
 
@@ -11,7 +11,7 @@ Version 1.0.1 · 32 and 64 bit · English, German, Russian, Ukrainian, Danish, F
 
 ## Installation
 
-Open `StartupLens-1.0.1.zip` in Total Commander and confirm the installation. StartupLens appears in the Network Neighborhood (`\\\`).
+Open `StartupLens-1.2.0.zip` in Total Commander and confirm the installation. StartupLens appears in the Network Neighborhood (`\\\`).
 
 ## Folders
 
@@ -29,7 +29,7 @@ Open `StartupLens-1.0.1.zip` in Total Commander and confirm the installation. St
 | Drivers › All / Flagged / Orphaned / Deleted | Kernel and file system drivers |
 | Explorer › Orphaned / Deleted | Explorer extensions whose program no longer exists |
 
-Entries of Windows itself are hidden by default; a note file in each folder shows how many and toggles them with <kbd>Enter</kbd>.
+Entries of Windows itself are hidden by default; a note file in each folder shows how many and toggles them with <kbd>Enter</kbd>. Empty folders are really empty; the Deleted folder only appears when the area has backups.
 
 Cleanup entries of Microsoft programs (e.g. OneDrive's `cmd /q /c del ...` RunOnce entries after an update) are named after the program, `OneDrive – Delete Cached ...`, so they sort next to it.
 
@@ -49,8 +49,8 @@ Cleanup entries of Microsoft programs (e.g. OneDrive's `cmd /q /c del ...` RunOn
 
 | Key | Action |
 |---|---|
-| <kbd>Enter</kbd> / right click | Action menu |
-| <kbd>Alt+Enter</kbd> | Windows properties of the shortcut or program |
+| <kbd>Enter</kbd> / right click | Action menu, or switch on/off directly (Settings › Operation; services: start/stop) |
+| <kbd>Alt+Enter</kbd> | Properties: all values to select and copy (name, location, command line, program, parameters, service name) plus buttons for on/off or start/stop, edit, delete, open location, report, Windows file properties and the full menu |
 | <kbd>F3</kbd> / <kbd>Ctrl+Q</kbd> | Plain-language report: what the entry does, where it is stored, hints, file, signature, history |
 | <kbd>F5</kbd> into Startup › Logon | Create a new entry from an `.exe`, `.lnk` or script |
 | <kbd>F8</kbd> | Delete with backup (policy entries cannot be deleted) |
@@ -63,11 +63,11 @@ Services additionally: Start · Stop · Restart · Start type (Automatic, Automa
 
 ## Columns
 
-Default view: Status, Hint, Signature, VirusTotal, Command.
+Default view: Status, Start type, Hint, Signature, VirusTotal, Command, Location, with a horizontal scrollbar. Settings › "Columns of the default view" chooses the columns (takes effect after restarting Total Commander; the plugin interface has one default view for all folders). For different columns per area use a Total Commander custom column view with "Automatically switch to this view" for `\\\StartupLens\*`.
 
 The Hint column only shows what stands out, in words: errors and warnings such as `Missing file`, `Entry missing`, `Class missing`, `Unquoted path`, `Bad signature`, `User folder`, `No publisher`. Facts such as "All users" or "Run once" are listed in the F3 report under PROPERTIES.
 
-Fields for custom column views: `Status`, `Hint`, `Command`, `Program`, `Location`, `Type`, `DisabledBy`, `DisabledSince`, `KeyChanged`, `Publisher`, `Version`, `FirstSeen`, `Created`, `Windows`, `Scope`, `Signature`, `VirusTotal`.
+Fields for custom column views: `Status`, `Hint`, `Command`, `Program`, `Location`, `Type`, `DisabledBy`, `DisabledSince`, `KeyChanged`, `Publisher`, `Version`, `FirstSeen`, `Created`, `Windows`, `Scope`, `Signature`, `VirusTotal`, `StartType`.
 
 ## Switching on and off
 
@@ -102,7 +102,7 @@ Every change made with StartupLens is a line in `StartupLens_changes.log` (time,
 
 ## Inventory
 
-Windows does not record when a startup entry was created. `StartupLens_inv.ini` remembers when an entry was first seen, changed or removed ("gone since …"), plus signature and VirusTotal results per file version. Windows is still read fresh every time.
+Windows does not record when a startup entry was created. `StartupLens_inv_<computer>.ini` remembers when an entry was first seen, changed or removed ("gone since …"), plus signature and VirusTotal results per file version. Windows is still read fresh every time.
 
 ## Signature and VirusTotal
 
@@ -119,6 +119,23 @@ F3 shows service name, account, dependencies, dependent services and, for svchos
 ## Drivers
 
 View only: status, signature, VirusTotal. A wrongly switched driver can keep Windows from booting, so starting, stopping and start type changes are left to Device Manager. Only orphaned drivers (file missing) can be deleted, with a `.reg` backup.
+
+## Other logon locations
+
+Besides the places Task Manager uses, StartupLens reads the other logon locations of Autoruns' Logon tab. They appear in Startup › Logon; the column Type names the location.
+
+| Location | Key |
+|---|---|
+| Active Setup | `HKLM\SOFTWARE\Microsoft\Active Setup\Installed Components\*` (64 and 32 bit) `StubPath` |
+| Winlogon | `HKLM\...\Windows NT\CurrentVersion\Winlogon` `Userinit`, `Shell`, `Taskman`, `AppSetup` (HKCU: `Shell`, `Taskman`) |
+| Windows | `...\Windows NT\CurrentVersion\Windows` `Load`, `Run`, `IconServiceLib` |
+| RunServices, RunServicesOnce, RunOnceEx | `...\CurrentVersion\` (HKLM 64/32 bit, HKCU) |
+| Terminal Server | `...\Terminal Server\Install\...\Run`, `RunOnce`, `RunOnceEx`; RDP `StartupPrograms`, `InitialProgram` |
+| Policy Shell | `...\CurrentVersion\Policies\System` `Shell` |
+| Logon script | `HKCU\Environment` `UserInitMprLogonScript` |
+| SafeBoot | `HKLM\SYSTEM\CurrentControlSet\Control\SafeBoot` `AlternateShell` |
+
+These entries cannot be switched off (there is no Task Manager switch) but can be deleted with a backup. Values Windows needs to start (Winlogon `Shell`/`Userinit`, `AlternateShell`, `IconServiceLib`, RDP `StartupPrograms`) are never deleted.
 
 ## Explorer leftovers
 
@@ -138,7 +155,11 @@ Dialog: right-click StartupLens › Properties, or Settings in the action menu. 
 | Key | Values |
 |---|---|
 | `ShowWindows` | `1` = show entries of Windows itself |
-| `Inventory` | `1` = keep the inventory (`StartupLens_inv.ini`) |
+| `Inventory` | `1` = keep the inventory (`StartupLens_inv_<computer>.ini`) |
+| `Columns` | Columns of the default view, e.g. `Status,StartType,Hint,Signature,VirusTotal,Command,Location` |
+| `Enter` | `menu` = Enter opens the action menu, `toggle` = Enter switches on/off (services: start/stop) |
+| `OpenIn` | Where jumps open (program folder, location, plugin): `newtab`, `othernewtab`, `other`, `same` |
+| `RegistryPlugin` | `1` = "Open location" opens registry keys in the Total Commander plugin `RegistryPluginPath` (default `\\\Registry\`), `0` = Registry Editor |
 | `NoRegistry` | `1` = new entries as shortcuts, switch off by moving |
 | `Search`, `SearchUrl` | `google`, `duckduckgo`, `bing`, `startpage`, `ecosia`, `custom` (`SearchUrl` with `%s`) |
 | `Language` | Empty = like Total Commander; otherwise `eng`, `deu`, `rus`, `ukr`, `dan`, `fra` |
@@ -149,8 +170,8 @@ Dialog: right-click StartupLens › Properties, or Settings in the action menu. 
 | File | Content |
 |---|---|
 | `StartupLens.ini` | Settings |
-| `StartupLens_inv.ini` | Inventory |
-| `StartupLens_changes.log` | Change log |
+| `StartupLens_inv_<computer>.ini` | Inventory, one per computer (one Total Commander copy on several PCs mixes nothing; an old `StartupLens_inv.ini` is taken over by the first PC that opens it) |
+| `StartupLens_changes.log` | Change log, with the computer on every line |
 | `StartupLens_backup\` | Backups before deleting and changing |
 | `StartupLens_disabled\` | Drawer for switched-off shortcuts |
 
