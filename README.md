@@ -49,21 +49,47 @@ Cleanup entries of Microsoft programs (e.g. OneDrive's `cmd /q /c del ...` RunOn
 
 | Key | Action |
 |---|---|
-| <kbd>Enter</kbd> / right click | Action menu, or switch on/off directly (Settings › Operation; services: start/stop) |
-| <kbd>Alt+Enter</kbd> | Properties: all values to select and copy (name, location, command line, program, parameters, service name) plus buttons for on/off or start/stop, edit, delete, open location, report, Windows file properties and the full menu |
+| <kbd>Enter</kbd> / double click | Action menu, or switch on/off directly (Settings › Operation; services: start/stop) |
+| <kbd>Alt+Enter</kbd> | Properties window (see below) |
+| <kbd>Alt+Enter</kbd> on a folder | Settings |
 | <kbd>F3</kbd> / <kbd>Ctrl+Q</kbd> | Plain-language report: what the entry does, where it is stored, hints, file, signature, history |
 | <kbd>F5</kbd> into Startup › Logon | Create a new entry from an `.exe`, `.lnk` or script |
-| <kbd>F8</kbd> | Delete with backup (policy entries cannot be deleted) |
+| <kbd>F8</kbd> / <kbd>Del</kbd> | Delete with backup (policy entries cannot be deleted) |
+
+Total Commander passes only Enter and Alt+Enter to a file system plugin. Inside its own properties window StartupLens owns every key.
+
+### Properties window (Alt+Enter)
+
+All values can be selected and copied (double click selects all): name, location, command line, program (or "started via" + target), arguments – for services also display name, description, account, depends on, needed by, and a start type choice.
+
+| Key | Action |
+|---|---|
+| <kbd>Space</kbd> | Switch on/off, or start/stop a service |
+| <kbd>F4</kbd> | Edit |
+| <kbd>F8</kbd> / <kbd>Del</kbd> | Delete |
+| <kbd>Ctrl+G</kbd> | Open location |
+| <kbd>F3</kbd> | Report |
+| <kbd>Ctrl+R</kbd> | Restart service |
+| <kbd>Ctrl+T</kbd> | Choose start type |
+| <kbd>Alt+Enter</kbd> | Windows file properties |
+| <kbd>Shift+F10</kbd> | Full menu |
+| <kbd>Esc</kbd> | Close |
 
 ### Action menu
 
-Switch on / off · Edit · Add quotation marks · Delete · Restore / Delete backup (in Deleted) · Go to program folder · Open location · Search the web · Copy command line · VirusTotal: open page / get file status / get status of all · Show/hide Windows entries · Open backup folder · Open change log · New entry · Settings
-
-Services additionally: Start · Stop · Restart · Start type (Automatic, Automatic (delayed), Manual, Disabled) · Open Services console
+| Group | Items |
+|---|---|
+| Act | Switch on/off · Start · Stop · Restart · Start type › · Edit · Add quotation marks · Delete · Restore / Delete backup (in Deleted) |
+| Go to | Program folder · Open location · Services console |
+| Copy › | Command line · Program · Location · Name · Service name · CLSID |
+| Look up | Search the web · VirusTotal › open page / get file status / get status of all |
+| General | New entry · Show/hide Windows entries · Open change log · Settings |
 
 ## Columns
 
-Default view: Status, Start type, Hint, Signature, VirusTotal, Command, Location, with a horizontal scrollbar. Settings › "Columns of the default view" chooses the columns (takes effect after restarting Total Commander; the plugin interface has one default view for all folders). For different columns per area use a Total Commander custom column view with "Automatically switch to this view" for `\\\StartupLens\*`.
+Default view: Status, Start type, Hint, Signature, VirusTotal, Command, Location, with a horizontal scrollbar. Settings › "Columns of the default view" chooses the columns (takes effect after restarting Total Commander; the plugin interface has one default view for all folders). For different columns per area use a Total Commander custom column view with "Automatically switch to this view" for `\\\StartupLens\*`. Note: such a custom view always wins – while it exists, Total Commander does not ask the plugin for its default view.
+
+Icons: the program's own icon; services carry a dot (green = running, grey = stopped, red = Automatic but not running). Settings › Display › Icons "Traffic lights" shows only a lamp in these colours instead. Disabled entries show a black prohibition sign, orphaned ones a skull.
 
 The Hint column only shows what stands out, in words: errors and warnings such as `Missing file`, `Entry missing`, `Class missing`, `Unquoted path`, `Bad signature`, `User folder`, `No publisher`. Facts such as "All users" or "Run once" are listed in the F3 report under PROPERTIES.
 
@@ -150,7 +176,7 @@ F3 shows the CLSID and, if present, "Registered as" (the text the installer left
 
 ## Settings
 
-Dialog: right-click StartupLens › Properties, or Settings in the action menu. File: `StartupLens.ini` in the plugin folder.
+Dialog: <kbd>Alt+Enter</kbd> on any folder inside StartupLens, or Settings in the action menu. The dialogs follow Total Commander's dark mode (`DarkMode` in wincmd.ini: off / like apps / on). File: `StartupLens.ini` in the plugin folder.
 
 | Key | Values |
 |---|---|
@@ -158,6 +184,7 @@ Dialog: right-click StartupLens › Properties, or Settings in the action menu. 
 | `Inventory` | `1` = keep the inventory (`StartupLens_inv_<computer>.ini`) |
 | `Columns` | Columns of the default view, e.g. `Status,StartType,Hint,Signature,VirusTotal,Command,Location` |
 | `Enter` | `menu` = Enter opens the action menu, `toggle` = Enter switches on/off (services: start/stop) |
+| `Icons` | `program` = program icons with state marker, `lamp` = traffic lights (green = running/on, grey = stopped/off, red = Automatic but not running) |
 | `OpenIn` | Where jumps open (program folder, location, plugin): `newtab`, `othernewtab`, `other`, `same` |
 | `RegistryPlugin` | `1` = "Open location" opens registry keys in the Total Commander plugin `RegistryPluginPath` (default `\\\Registry\`), `0` = Registry Editor |
 | `NoRegistry` | `1` = new entries as shortcuts, switch off by moving |
