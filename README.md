@@ -1,8 +1,8 @@
 # StartupLens
 
-Total Commander file system plugin to view, switch and clean up Windows startup entries, services, drivers and orphaned Explorer extensions.
+Total Commander file system plugin to view, switch and clean up Windows startup entries, services, drivers, Explorer extensions, system locations (codecs, network, security, printing) and scheduled tasks.
 
-Version 1.3.1 · 32 and 64 bit · English, German, Russian, Ukrainian, Danish, French · MIT License
+Version 1.4.0 · 32 and 64 bit · English, German, Russian, Ukrainian, Danish, French · MIT License
 
 ## Requirements
 
@@ -11,16 +11,16 @@ Version 1.3.1 · 32 and 64 bit · English, German, Russian, Ukrainian, Danish, F
 
 ## Installation
 
-Open `StartupLens-1.3.1.zip` in Total Commander and confirm the installation. StartupLens appears in the Network Neighborhood (`\\\`).
+Open `StartupLens-1.4.0.zip` in Total Commander and confirm the installation. StartupLens appears in the Network Neighborhood (`\\\`).
 
 ## Folders
 
 | Folder | Content |
 |---|---|
-| Startup › Logon | Everything that starts at logon |
+| Startup › All | Everything that starts at logon (until 1.3: Logon) |
 | Startup › Flagged | Entries that start and have an error or warning |
 | Startup › Orphaned | Entries without a file, switches without an entry |
-| Startup › Switched off | All disabled entries (also listed in Logon) |
+| Startup › Switched off | All disabled entries (also listed in All) |
 | Startup › Deleted | Entries deleted with StartupLens, restorable |
 | Services › All | All services |
 | Services › Automatic | Services that start with Windows |
@@ -29,9 +29,19 @@ Open `StartupLens-1.3.1.zip` in Total Commander and confirm the installation. St
 | Services › Stopped with error | Ended with an error code, or Automatic and never started (red) |
 | Services › Flagged / Orphaned / Deleted | As in Startup; orphaned = program file missing |
 | Drivers › All / Flagged / Orphaned / Deleted | Kernel and file system drivers |
+| Explorer › All / Flagged | All Explorer extensions (context menu, overlays, hooks ...); switch via Shell Extensions\Blocked |
 | Explorer › Orphaned / Deleted | Explorer extensions whose program no longer exists |
+| System › All | Everything Windows loads deep in the system, plus Known DLLs (view only) |
+| System › Codecs | Drivers32, DirectShow filters, Media Foundation transforms |
+| System › Network | Winsock providers and namespaces (view only), network providers |
+| System › Security | LSA packages, SecurityProviders, Winlogon Notify/GPExtensions, AppInit_DLLs, IFEO debugger, SilentProcessExit, Command Processor AutoRun, BootExecute |
+| System › Printing | Print monitors and providers |
+| System › Flagged / Orphaned / Deleted | As in the other areas |
+| Tasks › All | All tasks of the Task Scheduler |
+| Tasks › At logon or startup / Scheduled / Switched off | By trigger and state |
+| Tasks › Flagged / Orphaned / Deleted | As in the other areas |
 
-Entries of Windows itself are hidden by default; a note file in each folder shows how many and toggles them with <kbd>Enter</kbd>. Task folders (Flagged, Orphaned, Stopped with error) turn grey when there is nothing to do in them. Empty folders are really empty; the Deleted folder only appears when the area has backups.
+Entries of Windows itself are hidden by default, separately per area (Settings › one checkbox per area); a note file in each folder shows how many and toggles them for that area with <kbd>Enter</kbd>. Windows entries in Explorer, System and Tasks ask twice before switching or deleting. System entries are switched off like in Autoruns: moved into a `StartupLensDisabled` subkey at the same place. Task folders (Flagged, Orphaned, Stopped with error) turn grey when there is nothing to do in them. Empty folders are really empty; the Deleted folder only appears when the area has backups.
 
 Cleanup entries of Microsoft programs (e.g. OneDrive's `cmd /q /c del ...` RunOnce entries after an update) are named after the program, `OneDrive – Delete Cached ...`, so they sort next to it.
 
@@ -39,13 +49,15 @@ Cleanup entries of Microsoft programs (e.g. OneDrive's `cmd /q /c del ...` RunOn
 
 | Icon | Meaning |
 |---|---|
-| Black prohibition sign on white | Switched off |
+| Red prohibition sign | Switched off / disabled |
 | Red question mark on white | Orphaned |
 | Band at the bottom of the program icon | Service: green running, yellow standby (trigger/delayed), blue resting (Manual), black done (Automatic, ended without error), red problem |
 | Blue folder with play triangle | Startup |
 | Grey folder with gear | Services |
 | Violet folder with chip | Drivers |
 | Teal folder with window | Explorer |
+| Orange folder with shield | System |
+| Green folder with clock | Tasks |
 
 ## Keys
 
@@ -56,7 +68,7 @@ Cleanup entries of Microsoft programs (e.g. OneDrive's `cmd /q /c del ...` RunOn
 | <kbd>Alt+Enter</kbd> on a folder | Settings |
 | <kbd>Alt+Enter</kbd> on StartupLens in `\\\` | Settings |
 | <kbd>F3</kbd> / <kbd>Ctrl+Q</kbd> | Plain-language report: what the entry does, where it is stored, hints, file, signature, history |
-| <kbd>F5</kbd> into Startup › Logon | Create a new entry from an `.exe`, `.lnk` or script |
+| <kbd>F5</kbd> into Startup › All | Create a new entry from an `.exe`, `.lnk` or script |
 | <kbd>F8</kbd> / <kbd>Del</kbd> | Delete with backup (policy entries cannot be deleted) |
 
 Total Commander passes only Enter and Alt+Enter to a file system plugin. Inside its own properties window StartupLens owns every key.
@@ -93,13 +105,13 @@ The first item is preselected (Enter Enter). Keys that work directly in the list
 
 Default view: Status, Start type, Hint, Signature, VirusTotal, Command, Location, with a horizontal scrollbar. Settings › "Columns of the default view" chooses the columns (takes effect after restarting Total Commander; the plugin interface has one default view for all folders). For different columns per area use a Total Commander custom column view with "Automatically switch to this view" for `\\\StartupLens\*`. Note: such a custom view always wins – while it exists, Total Commander does not ask the plugin for its default view.
 
-Icons: the program's own icon; services carry a coloured band at the bottom, read like a road sign (colour and shape): green = running, yellow = stopped but starts by itself on demand, blue = stopped Manual, black = done (Automatic service that ran and ended without error; white in dark mode), red = problem (error exit code, or Automatic and never started). Disabled services show a red prohibition sign. Exit code 0 is the service's own claim, also after a manual stop; F3 and Alt+Enter show the last exit in plain text. Settings › Display › Icons "Traffic lights" shows only a lamp in these colours instead (startup entries: green on, grey off). Disabled startup entries show a black prohibition sign, orphaned ones a red question mark.
+Icons: the program's own icon; services carry a coloured band at the bottom, read like a road sign (colour and shape): green = running, yellow = stopped but starts by itself on demand, blue = stopped Manual, black = done (Automatic service that ran and ended without error; white in dark mode), red = problem (error exit code, or Automatic and never started). Disabled services show a red prohibition sign. Exit code 0 is the service's own claim, also after a manual stop; F3 and Alt+Enter show the last exit in plain text. Settings › Display › Icons "Traffic lights" shows only a lamp in these colours instead (startup entries: green on). Switched-off entries in every area show a red prohibition sign, orphaned ones a red question mark.
 
-Optional columns: Service name, State (`1 Problem` … `6 Disabled`; sorting by it groups the colours). Service state is read fresh each time a folder is entered; Ctrl+R reloads at once.
+Optional columns: Service name, State (`1 Problem` … `6 Disabled`; sorting by it groups the colours), Risk (`1 High`, `2 Medium`, `3 Low`, `4 Windows`: how suspicious the program looks, judged cautiously from signature, place, script hosts and VirusTotal; words instead of a percentage that would pretend precision), Trigger, Next run, Last run (tasks). Service state is read fresh each time a folder is entered; Ctrl+R reloads at once.
 
 The Hint column only shows what stands out, in words: errors and warnings such as `Missing file`, `Entry missing`, `Class missing`, `Unquoted path`, `Bad signature`, `User folder`, `No publisher`. Facts such as "All users" or "Run once" are listed in the F3 report under PROPERTIES.
 
-Fields for custom column views: `Status`, `Hint`, `Command`, `Program`, `Location`, `Type`, `DisabledBy`, `DisabledSince`, `KeyChanged`, `Publisher`, `Version`, `FirstSeen`, `Created`, `Scope`, `Signature`, `VirusTotal`, `StartType`, `ServiceName`, `State`.
+Fields for custom column views: `Status`, `Hint`, `Command`, `Program`, `Location`, `Type`, `DisabledBy`, `DisabledSince`, `KeyChanged`, `Publisher`, `Version`, `FirstSeen`, `Created`, `Origin` (Windows / Program; until 1.3 `Windows`), `Scope`, `Signature`, `VirusTotal`, `StartType`, `ServiceName`, `State`, `Trigger`, `NextRun`, `LastRun`, `LastResult`, `Risk`.
 
 ## Switching on and off
 
@@ -192,6 +204,7 @@ Dialog: <kbd>Alt+Enter</kbd> on StartupLens in `\\\` or on any folder inside Sta
 | `Enter` | `menu` = Enter opens the action menu, `toggle` = Enter switches on/off (services: start/stop), `quick` = switches on/off, services get a quick menu (start/stop/restart, start type, More…) |
 | `Icons` | `program` = program icons with state marker, `lamp` = traffic lights (colours as above) |
 | `OpenIn` | Where jumps open (program folder, location, plugin): `newtab`, `othernewtab`, `other`, `same` |
+| `JumpWidthRegistry`, `JumpWidthFolder`, `JumpWidthTaskPlan` | Width of the target side after a jump: `keep`, `50`, `100` (defaults 50, 50, 100; TC commands cm_50Percent / cm_100Percent) |
 | `RegistryPlugin` | `1` = "Open location" opens registry keys in the Total Commander plugin `RegistryPluginPath` (default `\\\Registry\`), `0` = Registry Editor |
 | `NoRegistry` | `1` = new entries as shortcuts, switch off by moving |
 | `Search`, `SearchUrl` | `google`, `duckduckgo`, `bing`, `startpage`, `ecosia`, `custom` (`SearchUrl` with `%s`) |
