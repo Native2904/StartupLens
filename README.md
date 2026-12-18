@@ -2,9 +2,7 @@
 
 Total Commander file system plugin to view, switch and clean up Windows startup entries, services, drivers, Explorer extensions, system locations (codecs, network, security, printing) and scheduled tasks.
 
-<img width="1864" height="970" alt="2026-12-11_171412" src="https://github.com/user-attachments/assets/6bb3739d-0896-4011-8246-196d745d0cbc" />
-
-Version 1.7.0 · 32 and 64 bit · English, German, Russian, Ukrainian, Danish, French · MIT License
+Version 1.8.0 · 32 and 64 bit · English, German, Russian, Ukrainian, Danish, French · MIT License
 
 ## Requirements
 
@@ -13,7 +11,21 @@ Version 1.7.0 · 32 and 64 bit · English, German, Russian, Ukrainian, Danish, F
 
 ## Installation
 
-Open `StartupLens-1.7.0.zip` in Total Commander and confirm the installation. StartupLens appears in the Network Neighborhood (`\\\`).
+Open `StartupLens-1.8.0.zip` in Total Commander and confirm the installation. StartupLens appears in the Network Neighborhood (`\\\`).
+
+## New in 1.8
+
+- **One service window (Alt+Enter):** tab Overview (all values and the action buttons) plus the edit tabs General, Log on, Recovery, Dependencies, Privileges, with OK / Cancel / Apply. <kbd>F4</kbd>, "Edit…" and <kbd>Alt+Shift+Enter</kbd> open it on General; <kbd>Ctrl+T</kbd> jumps to the start type. Services with start protection: edit tabs greyed out.
+- **Own windows in Total Commander's colours:** Settings, Filter, Edit and the service window take the colours of the file list, light and dark. Buttons, check boxes, option buttons, lists and tabs are drawn by StartupLens itself (`DialogColors=0` switches this off).
+- **Tooltips like Total Commander's:** colours of Configuration › Colours › Tooltip (`HintBackground`, `HintForeground`, `HintBorder`); without them the yellow Windows info colour, like Total Commander.
+- **Short messages as a tooltip** under the current line instead of a window (setting Messages, `InfoTooltip`). Questions and errors stay windows.
+- **Dependencies:** <kbd>Ctrl+Shift+Enter</kbd> can select all targets in the list like the Space key (setting `DependencyMode`); with <kbd>Alt</kbd> the services that need this one.
+- **Registry jump to the value:** "Open location" in the Registry plugin puts the cursor on the value itself (also with `[colon]`, `[bslash]`, `[dot]` names, read from `registry_vk.ini`). A 32-bit Total Commander opens the 64-bit Registry Editor.
+- **Folders Enabled / Disabled** in Startup, Drivers, Explorer, System and Tasks; the state reads "Enabled".
+- **Icons:** smaller corner from 24 px with a soft edge; a running service with start type Disabled shows the green corner plus a frame in contrast to the list background.
+- **Templates of per-user services** (e.g. `WpnUserService`): <kbd>Ctrl+Enter</kbd> and the menu offer the start type (takes effect at the next logon).
+- **Keys that do nothing say why** (e.g. in Deleted) instead of going silently to Total Commander's command line.
+- **Report:** rundll32 and Active Setup entries show the called function and whether it exists in the file (read from the export table, without loading the DLL); Active Setup entries with only an argument (e.g. Themes Setup `/UserInstall`) show the DLL from `ShellComponent`. DLL paths without quotation marks (e.g. HashTab) are recognised.
 
 ## Folders
 
@@ -22,7 +34,7 @@ Open `StartupLens-1.7.0.zip` in Total Commander and confirm the installation. St
 | Startup › All | Everything that starts at logon (until 1.3: Logon) |
 | Startup › Flagged | Entries that start and have an error or warning |
 | Startup › Orphaned | Entries without a file, switches without an entry |
-| Startup › Switched off | All disabled entries (also listed in All) |
+| Startup › Enabled / Disabled | All switched-on / switched-off entries (also listed in All; the old name Switched off still works as a path) |
 | Startup › Deleted | Entries deleted with StartupLens, restorable |
 | Services › All | All services |
 | Services › Automatic | Services that start with Windows |
@@ -30,17 +42,17 @@ Open `StartupLens-1.7.0.zip` in Total Commander and confirm the installation. St
 | Services › Running / Stopped | By state, handy in TC's folder tree |
 | Services › Stopped with error | Ended with an error code, or Automatic and never started (red) |
 | Services › Flagged / Orphaned / Deleted | As in Startup; orphaned = program file missing |
-| Drivers › All / Flagged / Orphaned / Deleted | Kernel and file system drivers |
-| Explorer › All / Flagged | All Explorer extensions (context menu, overlays, hooks ...); switch via Shell Extensions\Blocked |
+| Drivers › All / Enabled / Disabled / Flagged / Orphaned / Deleted | Kernel and file system drivers |
+| Explorer › All / Enabled / Disabled / Flagged | All Explorer extensions (context menu, overlays, hooks ...); switch via Shell Extensions\Blocked |
 | Explorer › Orphaned / Deleted | Explorer extensions whose program no longer exists |
 | System › All | Everything Windows loads deep in the system, plus Known DLLs (view only) |
 | System › Codecs | Drivers32, DirectShow filters, Media Foundation transforms |
 | System › Network | Winsock providers and namespaces (view only), network providers |
 | System › Security | LSA packages, SecurityProviders, Winlogon Notify/GPExtensions, AppInit_DLLs, IFEO debugger, SilentProcessExit, Command Processor AutoRun, BootExecute |
 | System › Printing | Print monitors and providers |
-| System › Flagged / Orphaned / Deleted | As in the other areas |
+| System › Enabled / Disabled / Flagged / Orphaned / Deleted | As in the other areas |
 | Tasks › All | All tasks of the Task Scheduler |
-| Tasks › At logon or startup / Scheduled / Switched off | By trigger and state |
+| Tasks › At logon or startup / Scheduled / Enabled / Disabled | By trigger and state |
 | Tasks › Flagged / Orphaned / Deleted | As in the other areas |
 
 Entries of Windows itself are shown or hidden with the filter (<kbd>Ctrl+Enter</kbd> on `[..]`), together with Microsoft programs, other programs, state and start type; at start everything is shown. The note line `[N Windows entries hidden].txt` and the setting "Show entries of Windows itself in" are gone since 1.7. Windows entries in Explorer, System and Tasks ask twice before switching or deleting. System entries are switched off like in Autoruns: moved into a `StartupLensDisabled` subkey at the same place. Task folders (Flagged, Orphaned, Stopped with error) turn grey when there is nothing to do in them. Empty folders are really empty; the Deleted folder only appears when the area has backups.
@@ -217,13 +229,16 @@ F3 shows the CLSID and, if present, "Registered as" (the text the installer left
 
 ## Settings
 
-Dialog: <kbd>Alt+Enter</kbd> on `[..]` in any folder of StartupLens, on StartupLens in `\\\`, or the line "Settings" in the main folder (labels are short, hover for the explanation). Settings are deliberately not in the action menu. The dialogs follow Total Commander's dark mode (`DarkMode` in wincmd.ini: off / like apps / on). File: `StartupLens.ini` in the plugin folder.
+Dialog: <kbd>Alt+Enter</kbd> on `[..]` in any folder of StartupLens, on StartupLens in `\\\`, or the line "Settings" in the main folder (labels are short, hover for the explanation). Settings are deliberately not in the action menu. The dialogs use the colours of the Total Commander file list (`BackColor`/`ForeColor`, light and dark, 1.8) and follow its dark mode (`DarkMode` in wincmd.ini: off / like apps / on). File: `StartupLens.ini` in the plugin folder.
 
 | Key | Values |
 |---|---|
 | `ShowSettingsEntry` | `1` = line "Settings" in the main folder (default) |
 | `ShowTooltip` | `1` = tooltip over `[..]` with the keys (default) |
 | `EntryKeys` | `1` = keys on entries: Ctrl+Enter, Shift+Enter, Del/F8 with own question; `0` = these keys do what Total Commander does (default) |
+| `InfoTooltip` | `0` = short information as a window (default), `3`/`5`/`10` = as a tooltip under the line for N seconds |
+| `DependencyMode` | `menu` = Ctrl+Shift+Enter with several dependencies shows a menu (default), `select` = selects them in the list like the Space key |
+| `DialogColors` | `1` = own windows in Total Commander's list colours (default), `0` = Windows colours as before 1.8 |
 | `Inventory` | `1` = keep the inventory (`StartupLens_inv_<computer>.ini`) |
 | `Columns` | Columns of the default view, e.g. `Status,StartType,Hint,Signature,VirusTotal,Command,Location` |
 | `Enter` | `menu` = Enter opens the action menu, `toggle` = Enter switches on/off (services: start/stop), `quick` = switches on/off, services get a quick menu (start/stop/restart, start type, More…) |
