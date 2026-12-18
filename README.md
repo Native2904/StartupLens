@@ -1,5 +1,7 @@
 # StartupLens
 
+<img width="1864" height="970" alt="2026-12-11_171412" src="https://github.com/user-attachments/assets/6bb3739d-0896-4011-8246-196d745d0cbc" />
+
 Total Commander file system plugin to view, switch and clean up Windows startup entries, services, drivers, Explorer extensions, system locations (codecs, network, security, printing) and scheduled tasks.
 
 Version 1.8.0 · 32 and 64 bit · English, German, Russian, Ukrainian, Danish, French · MIT License
