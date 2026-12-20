@@ -2,7 +2,6 @@
 
 **See everything that starts with Windows, understand what it is, and switch it off safely, right inside Total Commander.**
 
-![StartupLens in Total Commander: the six areas Startup, Services, Drivers, Explorer, System and Tasks, plus Search](docs/images/01-overview.png)
 
 Windows starts far more than the few programs in Task Manager's Startup tab. Services, drivers, Explorer add-ons, codecs, network and security modules and scheduled tasks all start along with it, and each one sits in its own corner of the registry or the file system. StartupLens collects them into one place and shows them as folders in Total Commander. Every entry tells you in plain words what it is, where it is stored, who made it and whether something about it looks wrong. You can switch it off and on again, delete it with a backup and bring it back later.
 
@@ -60,7 +59,6 @@ Open `\\\` in Total Commander and enter StartupLens. The main folder shows the s
 | **Enabled / Disabled** | Entries that are switched on / switched off |
 | **Deleted** | Entries you deleted with StartupLens; they can be restored. This folder only appears when the area has backups |
 
-![Services area: start type, state and hints at a glance](docs/images/02-services.png)
 
 Some areas have extra folders that fit their content:
 
@@ -88,7 +86,6 @@ The icon in front of a name works like a road sign: each mark means exactly one 
 
 The standard columns are Status, Start type, Hint, Signature, VirusTotal, Command and Location.
 
-![Columns: Hint names only what stands out](docs/images/03-columns.png)
 
 The **Hint** column only names what stands out, in words: `Missing file`, `Entry missing`, `Class missing`, `Unquoted path`, `Bad signature`, `Not signed`, `Temp folder`. An empty hint is good news. Neutral facts such as "All users" or "Run once" are not hints; they are listed in the report.
 
@@ -100,13 +97,11 @@ More columns, such as PID, Service name, Risk, Trigger, Next run, Type, Kind and
 
 **F3** (or <kbd>Ctrl+Q</kbd>) opens a report in plain language: what the entry does, where it is stored, what is noticeable about it, details of the file, its signature, and the history of everything StartupLens has changed on it.
 
-![F3 report: what it is, where it is stored, what stands out](docs/images/04-report.png)
 
 The report also reads what is not obvious. For an entry that starts `rundll32` it names the called function and checks in the file's export table whether that function exists, without loading the DLL. For a service running inside svchost it names the actual DLL.
 
 **Alt+Enter** opens the properties window. All values can be selected and copied. For services the window has tabs: Overview with all values and buttons, plus General, Log on, Recovery, Dependencies and Privileges to edit, with OK, Cancel and Apply, like the Services console.
 
-![Properties of a service: overview and edit tabs](docs/images/05-properties.png)
 
 ## 5. Switching off and on
 
@@ -129,7 +124,6 @@ StartupLens never goes beyond administrator rights. Services with Windows start 
 
 Deleting is for leftovers, such as the entry of a program that is long gone. Before every delete or change, StartupLens saves a backup next to its INI: registry entries as `.reg`, shortcuts as a copy, tasks as `.xml`. F8 or Del asks one question that names what will really be deleted. If deleting fails, the backup that was just made is thrown away again.
 
-![Deleted folder: everything deleted with StartupLens, ready to restore](docs/images/06-deleted.png)
 
 Deleted entries appear in the **Deleted** folder of their area. "Restore" puts them back exactly as they were. F8 in Deleted moves the backup to the recycle bin. A backup made on another PC asks before it is restored. Tasks that store a password for their account are brought back by the Windows Task Scheduler (Import Task), because only it asks for the password; StartupLens opens it and puts the path of the backup on the clipboard.
 
@@ -139,7 +133,6 @@ Every change is a line in `StartupLens_changes.log`. The report shows the lines 
 
 Sometimes you know a name but not where it hides. Is the updater of a program a startup entry, a service, a task, or all three? The **Search** folder looks in all areas at once.
 
-![Search: one term, hits from every area, the Area column tells where](docs/images/07-search.png)
 
 - Enter on **New search …** opens the search field. Several words must all appear; upper and lower case do not matter.
 - Searched are name, command line, program, location, publisher and service name. Drivers are only included if you switch that on in the settings, because there are many of them and almost all belong to Windows.
@@ -154,7 +147,6 @@ Sometimes you know a name but not where it hides. Is the updater of a program a 
 | Select, cursor to the first / cursor stays | The dependencies in the current folder are selected |
 | Folder in Search | A folder such as `RpcSs is needed by` opens under Search, with all of them from every area, already selected |
 
-![A dependency folder: every service that needs RpcSs](docs/images/08-dependencies.png)
 
 The dependency folder is recomputed each time it is opened and stays in the list of recent searches.
 
